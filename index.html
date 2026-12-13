@@ -76,6 +76,7 @@
           <button type="button" data-width="thick">Thick</button>
         </span>
         <label class="check"><input id="line-arrow" type="checkbox"> Arrow</label>
+        <label class="check"><input id="line-dashed" type="checkbox"> Dashed</label>
         <button type="button" id="delete-line">Delete line</button>
       </div>
     </section>
@@ -97,6 +98,7 @@
         </g>
       </svg>
       <button type="button" id="zoom-fit" class="zoom-fit" title="Show the whole table" hidden>Fit table</button>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     </section>
 
     <div class="bottom">
@@ -178,8 +180,8 @@
 
       <h3>4. Lines</h3>
       <p>Switch to <b>Lines</b> (<kbd>L</kbd>) to draw free lines: drag across the table, or click the
-        start and then the end. Click a line to move it, drag its ends, or change its color, width and
-        arrow. <b>Balls</b> (<kbd>B</kbd>) goes back. Lines show in every mode, so they work for
+        start and then the end. Click a line to move it, drag its ends, or change its color (one for
+        each ball, or any color with the picker), width, arrow, or <b>Dashed</b> for a dashed line. <b>Balls</b> (<kbd>B</kbd>) goes back. Lines show in every mode, so they work for
         patterns and safeties alike.</p>
 
       <h3>5. Safety play</h3>

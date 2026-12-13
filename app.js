@@ -51,7 +51,9 @@ const KIND_ORDER = ["ok", "good"];
 const ZONE_NEAR_WIDTH_RATIO = 1 / 3; // near edge width as a share of the zone's length
 const ZONE_MIN_NEAR_WIDTH = 4 * BALL_RADIUS;
 
-const LINE_COLORS = ["#ffffff", "#ffd60a", "#ff453a", "#0a84ff", "#111111", "#ff9f0a", "#30d158", "#ff2dd1"];
+// one line color per ball: the cue ball, then 1-8 (9-15 share 1-7's colors)
+const LINE_COLORS = ["#ffffff", ...BALL_COLORS];
+const LINE_COLOR_NAMES = ["Cue ball (white)", "1 / 9 yellow", "2 / 10 blue", "3 / 11 red", "4 / 12 purple", "5 / 13 orange", "6 / 14 green", "7 / 15 maroon", "8 black"];
 const LINE_WIDTHS = { thin: 0.22, medium: 0.4, thick: 0.7 };
 
 const NUDGE = 0.25;
@@ -311,6 +313,7 @@ function loadSettings() {
     show: { hand: true, good: true, ok: true, path: true, safety: true },
     lineColor: LINE_COLORS[0],
     lineArrow: true,
+    lineDashed: false,
     lineWidth: "thin"
   };
   try {
@@ -320,6 +323,7 @@ function loadSettings() {
       show: { ...defaults.show, ...parsed.show },
       lineColor: typeof parsed.lineColor === "string" ? parsed.lineColor : defaults.lineColor,
       lineArrow: parsed.lineArrow ?? defaults.lineArrow,
+      lineDashed: parsed.lineDashed === true,
       lineWidth: LINE_WIDTHS[parsed.lineWidth] ? parsed.lineWidth : defaults.lineWidth
     };
   } catch {
@@ -464,7 +468,9 @@ function lineMarkup( line, hit = true ) {
   // lines from before the width option are medium
   const width = LINE_WIDTHS[line.width] ?? LINE_WIDTHS.medium;
   const { end, head } = line.arrow ? arrowParts( line.a, line.b, width ) : { end: line.b, head: "" };
-  let markup = `<line class="line-visual" x1="${round( line.a.x )}" y1="${round( line.a.y )}" x2="${round( end.x )}" y2="${round( end.y )}" stroke="${line.color}" stroke-width="${width}"/>`;
+  // dashes and gaps scale with the width; the round caps eat into each gap
+  const dash = line.dashed ? ` stroke-dasharray="${round( width * 2.5 )} ${round( width * 3 )}"` : "";
+  let markup = `<line class="line-visual" x1="${round( line.a.x )}" y1="${round( line.a.y )}" x2="${round( end.x )}" y2="${round( end.y )}" stroke="${line.color}" stroke-width="${width}"${dash}/>`;
   if ( head ) markup += `<polygon class="line-visual" points="${head}" fill="${line.color}"/>`;
   if ( hit ) {
     markup += `<line class="line-hit" data-hit="line" data-id="${line.id}" x1="${line.a.x}" y1="${line.a.y}" x2="${line.b.x}" y2="${line.b.y}" stroke-width="${Math.max( 2, grip( 14 ) )}"/>`;
@@ -797,7 +803,7 @@ function renderDraft() {
   }
   if ( draft.type === "line" ) {
     const end = draft.awaitingEnd ? ui.cursor ?? draft.a : draft.b;
-    layers.draft.innerHTML = lineMarkup( { a: draft.a, b: end, color: settings.lineColor, arrow: settings.lineArrow, width: settings.lineWidth }, false );
+    layers.draft.innerHTML = lineMarkup( { a: draft.a, b: end, color: settings.lineColor, arrow: settings.lineArrow, dashed: settings.lineDashed, width: settings.lineWidth }, false );
     return;
   }
   if ( draft.type === "safety" ) {
@@ -892,6 +898,7 @@ function renderControls() {
   }
   document.getElementById( "line-custom-color" ).value = activeColor;
   document.getElementById( "line-arrow" ).checked = selectedLine ? Boolean( selectedLine.arrow ) : settings.lineArrow;
+  document.getElementById( "line-dashed" ).checked = selectedLine ? Boolean( selectedLine.dashed ) : settings.lineDashed;
   document.getElementById( "delete-line" ).disabled = !selectedLine;
   const activeWidth = selectedLine ? ( LINE_WIDTHS[selectedLine.width] ? selectedLine.width : "medium" ) : settings.lineWidth;
   for ( const button of document.querySelectorAll( "[data-width]" ) ) button.classList.toggle( "active", button.dataset.width === activeWidth );
@@ -1020,7 +1027,7 @@ function hint() {
   }
   if ( ui.mode === "line" ) {
     return ui.selection?.type === "line"
-      ? "Line selected. Drag it, or drag its ends. Pick a color or the arrow to restyle it. Delete removes it. B goes back to the balls."
+      ? "Line selected. Drag it, or drag its ends. Pick a color, width, arrow or dashes to restyle it. Delete removes it. B goes back to the balls."
       : "Lines: drag across the table to draw one, or click the start and then the end. Click a line to edit it. B goes back to the balls.";
   }
   if ( ui.tool === "hand" ) return `Click where the cue ball should end up for the ${ballName( ballId )}.`;
@@ -1268,7 +1275,7 @@ function regionDraftClick( p, isDouble ) {
 
 function commitLine( a, b ) {
   pushUndo();
-  const line = { id: newId(), color: settings.lineColor, arrow: settings.lineArrow, width: settings.lineWidth, a, b };
+  const line = { id: newId(), color: settings.lineColor, arrow: settings.lineArrow, dashed: settings.lineDashed, width: settings.lineWidth, a, b };
   board.lines.push( line );
   ui.draft = null;
   ui.selection = { type: "line", id: line.id };
@@ -1790,8 +1797,8 @@ document.getElementById( "delete-line" ).addEventListener( "click", deleteSelect
 document.getElementById( "clear-safety-cue" ).addEventListener( "click", () => clearSafety( "cue" ) );
 document.getElementById( "clear-safety-object" ).addEventListener( "click", () => clearSafety( "object" ) );
 
-document.getElementById( "line-swatches" ).innerHTML = LINE_COLORS.map( color =>
-  `<button type="button" class="line-swatch" data-color="${color}" style="background:${color}" title="Line color" aria-label="Line color ${color}"></button>` ).join( "" );
+document.getElementById( "line-swatches" ).innerHTML = LINE_COLORS.map( ( color, index ) =>
+  `<button type="button" class="line-swatch" data-color="${color}" style="background:${color}" title="${LINE_COLOR_NAMES[index]}" aria-label="Line color: ${LINE_COLOR_NAMES[index]}"></button>` ).join( "" );
 
 for ( const button of document.querySelectorAll( "[data-width]" ) ) {
   button.addEventListener( "click", () => {
@@ -1830,6 +1837,17 @@ document.getElementById( "line-arrow" ).addEventListener( "change", event => {
   if ( line ) {
     pushUndo();
     line.arrow = event.target.checked;
+  }
+  render();
+} );
+
+document.getElementById( "line-dashed" ).addEventListener( "change", event => {
+  settings.lineDashed = event.target.checked;
+  saveSettings();
+  const line = ui.selection?.type === "line" ? findLine( ui.selection.id ) : null;
+  if ( line ) {
+    pushUndo();
+    line.dashed = event.target.checked;
   }
   render();
 } );
@@ -1913,10 +1931,12 @@ async function copyImage() {
     if ( !navigator.clipboard?.write || typeof ClipboardItem === "undefined" ) throw new Error( "no image clipboard" );
     await navigator.clipboard.write( [new ClipboardItem( { "image/png": image } )] );
     ui.message = "Image copied. Paste it into a chat, email or document.";
+    showToast( "Image copied: paste it into a chat, email or document." );
   } catch {
     try {
       downloadImage( await image );
       ui.message = "This browser can't copy pictures, so the image was downloaded instead.";
+      showToast( "Image downloaded: this browser can't copy pictures." );
     } catch {
       ui.message = "Couldn't make the image in this browser.";
     }
@@ -1961,6 +1981,27 @@ for ( const box of document.querySelectorAll( "[data-show]" ) ) {
   } );
 }
 
+// ---------- toast ----------
+
+// A short note over the table, so a copy that happens out of sight (to the
+// clipboard) is plain to see.
+const toast = document.getElementById( "toast" );
+let toastTimer = null;
+
+function showToast( text ) {
+  toast.textContent = text;
+  toast.hidden = false;
+  // restart the fade-in even when a note is already showing
+  toast.classList.remove( "show" );
+  void toast.offsetWidth;
+  toast.classList.add( "show" );
+  clearTimeout( toastTimer );
+  toastTimer = setTimeout( () => { toast.classList.remove( "show" ); }, 3500 );
+}
+
+toast.addEventListener( "transitionend", () => { if ( !toast.classList.contains( "show" ) ) toast.hidden = true; } );
+toast.addEventListener( "click", () => toast.classList.remove( "show" ) );
+
 // ---------- share layout ----------
 
 // A shared layout is the balls alone, packed into the link: per ball, its
@@ -1991,6 +2032,7 @@ function decodeLayout( code ) {
 async function shareLayout() {
   if ( !Object.keys( board.balls ).length ) {
     ui.message = "Put some balls on the table first.";
+    showToast( "Put some balls on the table first, then share the layout." );
     render();
     return;
   }
@@ -2007,6 +2049,7 @@ async function shareLayout() {
   try {
     await navigator.clipboard.writeText( url );
     ui.message = "Link copied. It holds the balls only, so whoever opens it can plan the rack their own way.";
+    showToast( "Link copied! Paste it into a message to share this layout (the balls only)." );
   } catch {
     prompt( "Copy this link to share the layout:", url );
   }

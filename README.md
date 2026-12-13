@@ -24,7 +24,8 @@ balls. **Help** (or F1) in the app explains everything below.
 
 **Share layout** makes a link holding only the balls' positions, with no
 pockets, zones or lines, so everyone who opens it can plan the same rack their
-own way. On a phone it opens the share sheet; elsewhere it copies the link.
+own way. On a phone it opens the share sheet; elsewhere it copies the link and a note
+over the table says so.
 Opening a link asks before replacing a table that already has something on it,
 and Undo brings the old table back.
 
@@ -94,7 +95,9 @@ Zones take the ball's color; striped balls get a striped fill.
 
 Drag to draw a line, or click the start and then the end. Click a line to
 select it, then drag it or its ends, or change its color, width (thin,
-medium or thick; thin is the default) and arrow.
+medium or thick; thin is the default), arrow, or Dashed for a dashed line.
+There is a color for each ball (the cue ball, 1-8; 9-15 share 1-7's colors),
+and the picker beside them gives any other color.
 
 ### Safety mode
 
