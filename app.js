@@ -2240,13 +2240,44 @@ moreMenu.addEventListener( "click", event => {
 } );
 coarseQuery.addEventListener( "change", () => {
   applyPhoneLayout();
+  fitTable();
   render();
 } );
+
+// ---------- fit the window ----------
+
+// With a mouse the page is laid out top to bottom, so the table is made as big
+// as the window leaves room for: everything else stays on screen and the table
+// shrinks. Below a sensible size the page scrolls instead. (On a phone the
+// stylesheet gives the table whatever is left.)
+const MIN_TABLE_HEIGHT = 240;
+const app = document.querySelector( ".app" );
+const tableWrap = document.querySelector( ".table-wrap" );
+
+function fitTable() {
+  if ( document.body.classList.contains( "phone" ) ) {
+    tableWrap.style.maxWidth = "";
+    return;
+  }
+  const wrapStyle = getComputedStyle( tableWrap );
+  const padding = { x: parseFloat( wrapStyle.paddingLeft ) + parseFloat( wrapStyle.paddingRight ), y: parseFloat( wrapStyle.paddingTop ) + parseFloat( wrapStyle.paddingBottom ) };
+  // everything but the table itself, which doesn't change with the table's size
+  const others = app.getBoundingClientRect().height - svg.getBoundingClientRect().height;
+  const height = Math.max( MIN_TABLE_HEIGHT, window.innerHeight - others );
+  const [, , width, tall] = baseView();
+  tableWrap.style.maxWidth = `${Math.floor( height * width / tall + padding.x )}px`;
+}
+
+// what's above and below the table changes height as the window narrows and
+// the modes change (.top and .bottom themselves have no box to watch)
+const fitObserver = new ResizeObserver( fitTable );
+for ( const element of document.querySelectorAll( ".top > *, .toolbar > *, .bottom > *" ) ) fitObserver.observe( element );
 
 window.addEventListener( "resize", () => {
   // turning the phone starts the zoom afresh
   if ( portraitQuery.matches !== ui.portrait ) resetView();
   applyOrientation();
+  fitTable();
   render();
 } );
 
