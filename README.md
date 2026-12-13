@@ -18,9 +18,10 @@ its own board.
 ## Using it
 
 The table is to scale: a 9 ft table's 100 x 50 in playing surface with 2.25 in
-balls. On a computer the table shrinks to fit the window, so the buttons,
-tray and Show boxes stay on screen; only a very short window (under about 500
-px) scrolls. **Help** (or F1) in the app explains everything below.
+balls. On a computer the table fills the middle of the window: the modes
+and line styles are across the top, the ball tray on the left, the buttons and
+Show boxes on the right and the hint underneath. Only a very short window
+(under about 540 px) scrolls. **Help** (or F1) in the app explains everything below.
 
 ### Sharing a layout
 

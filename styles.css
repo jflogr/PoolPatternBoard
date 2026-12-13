@@ -237,9 +237,6 @@ input[type="color"] {
 
 .table-wrap {
   position: relative;
-  /* the script narrows it so the table's height leaves room for the rest */
-  width: 100%;
-  margin: 0 auto;
   background: #0c0f12;
   border-radius: 10px;
   padding: 8px;
@@ -466,34 +463,91 @@ button { touch-action: manipulation; }
   .actions { display: flex; }
   .hotkeys { display: none; }
   .actions button { padding: 6px 10px; }
-  /* the action buttons and the tray stay on screen around the table */
-  .actions {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    margin: 0 -16px;
-    padding: 6px 16px;
-    background: var(--bg);
-  }
-  .tray {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    padding: 4px 10px;
-    box-shadow: 0 0 0 6px var(--bg);
-  }
-  .tray-ball { width: 32px; height: 32px; }
-  .tray .group-label { display: none; }
 }
 
-/* a short window: tighter spacing leaves more height for the table */
-@media (max-height: 760px) {
-  .app { padding: 8px 16px 8px; gap: 6px; }
-  .toolbar { gap: 6px; }
-  .tray { padding: 4px 10px; }
-  .tray-ball { width: 34px; height: 34px; }
-  .hotkeys { margin: 0; }
+/* ---------- computer: the table in the middle, filling the window ----------
+   The modes and the style strip across the top, the tray on the left, the
+   buttons and Show boxes on the right and the hint underneath. The table takes
+   whatever is left; only a very small window scrolls. */
+
+body:not(.phone) .app {
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 460px;
+  padding: 8px 12px;
+  gap: 6px 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "toolbar toolbar toolbar"
+    "keys    keys    keys"
+    "tray    table   head"
+    "tray    table   show"
+    ".       status  .";
 }
+
+body:not(.phone) .toolbar { grid-area: toolbar; gap: 6px 10px; }
+body:not(.phone) .hotkeys,
+body:not(.phone) .actions { grid-area: keys; margin: 0; }
+
+body:not(.phone) .table-wrap {
+  grid-area: table;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+
+/* sized by its grid cell, not by its own content; the table keeps its shape */
+body:not(.phone) .board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+
+body:not(.phone) .tray {
+  grid-area: tray;
+  align-self: start;
+  flex-direction: column;
+  padding: 6px;
+}
+
+body:not(.phone) .tray-balls {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+}
+
+body:not(.phone) .tray-ball { width: 36px; height: 36px; }
+
+body:not(.phone) .app-header {
+  grid-area: head;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+body:not(.phone) h1 { font-size: 15px; line-height: 1.25; }
+
+body:not(.phone) .history-tools {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+body:not(.phone) .view-options {
+  grid-area: show;
+  align-self: start;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+body:not(.phone) .status { grid-area: status; }
 
 @media (max-width: 760px) {
   .app { padding: 8px 16px 16px; }
@@ -501,9 +555,7 @@ button { touch-action: manipulation; }
   kbd { display: none; }
   .current-ball { min-width: 0; }
   .item-value { min-width: 0; }
-  .table-wrap { padding: 4px; }
   h1 { font-size: 17px; }
-  .history-tools button { padding: 4px 9px; }
   .actions button { padding: 6px 9px; font-size: 13px; }
 }
 
